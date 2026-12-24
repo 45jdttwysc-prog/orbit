@@ -3,3 +3,8 @@ annahme	completed	success	GitHub Actions 1000000161	ubuntu-latest
 probe (macos-15-intel)	queued	-	kein Rechner	macos-15-intel	
 probe (macos-latest)	queued	-	kein Rechner	macos-latest	
 
+23:26:09
+annahme	completed	success	GitHub Actions 1000000161	ubuntu-latest	
+probe (macos-15-intel)	in_progress	-	GitHub Actions 1000000165	macos-15-intel	bauen:läuft
+probe (macos-latest)	queued	-	kein Rechner	macos-latest	
+
