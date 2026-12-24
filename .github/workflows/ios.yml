@@ -71,9 +71,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-latest, macos-15, macos-15-intel]
+        mac: [macos-15-intel, macos-15, macos-latest]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
         with:
@@ -96,13 +96,18 @@ jobs:
           bash "$RUNNER_TEMP/ablegen.sh" gestartet
       - name: bauen
         if: steps.ablage.outputs.ja
-        timeout-minutes: 15
+        timeout-minutes: 35
         run: |
           set -o pipefail
+          # Apple nimmt nur Pakete aus Xcode 26 oder neuer an, voreingestellt ist auf manchen Macs noch 16
+          export DEVELOPER_DIR=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer
           command -v xcodegen >/dev/null || brew install --quiet xcodegen
           cd ios && xcodegen generate --quiet
           xcodebuild -version | tee ../aus/protokoll.txt
           xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD' | sort -u | tee -a ../aus/protokoll.txt
+          # Dasselbe Paket, das später an Apple geht, nur ohne Unterschrift
+          xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -destination 'generic/platform=iOS' -archivePath bau/Orbit.xcarchive -derivedDataPath bau CODE_SIGNING_ALLOWED=NO archive 2>&1 | grep -E 'error:|ARCHIVE' | sort -u | tee -a ../aus/protokoll.txt
+          I=bau/Orbit.xcarchive/Products/Applications/Orbit.app/Info.plist; for k in DTSDKName MinimumOSVersion CFBundleDisplayName CFBundleIdentifier CFBundleIconName; do echo "$k: $(/usr/libexec/PlistBuddy -c "Print $k" $I)"; done | tee -a ../aus/protokoll.txt
       - name: gebaut
         if: steps.ablage.outputs.ja
         env:
@@ -134,8 +139,8 @@ jobs:
   testflight:
     needs: [annahme, probe]
     if: ${{ !cancelled() && needs.probe.outputs.gut && needs.annahme.outputs.apple }}
-    runs-on: macos-latest
-    timeout-minutes: 40
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       APPLE_TEAM: ${{ secrets.APPLE_TEAM }}
       APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
@@ -148,6 +153,8 @@ jobs:
       - name: packen und an TestFlight
         run: |
           set -o pipefail
+          # Apple nimmt nur Pakete aus Xcode 26 oder neuer an, voreingestellt ist auf manchen Macs noch 16
+          export DEVELOPER_DIR=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer
           command -v xcodegen >/dev/null || brew install --quiet xcodegen
           K="$RUNNER_TEMP/apple.p8"; printf '%s\n' "$APPLE_KEY" > "$K"; chmod 600 "$K"
           A=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER")
