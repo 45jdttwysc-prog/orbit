@@ -22,3 +22,10 @@ probe (macos-latest)	completed	cancelled		macos-latest
   Hinweis: The job was not acquired by Runner of type hosted even after multiple attempts
   Hinweis: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
 
+23:45:45
+annahme	completed	success	GitHub Actions 1000000161	ubuntu-latest	
+probe (macos-15-intel)	in_progress	-	GitHub Actions 1000000165	macos-15-intel	ablegen:läuft
+probe (macos-latest)	completed	cancelled		macos-latest	
+  Hinweis: The job was not acquired by Runner of type hosted even after multiple attempts
+  Hinweis: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+
