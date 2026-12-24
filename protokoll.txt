@@ -1,0 +1,10 @@
+Xcode 26.3
+Build version 17C529
+** BUILD SUCCEEDED **
+** ARCHIVE SUCCEEDED **
+DTSDKName: iphoneos26.2
+MinimumOSVersion: 17.0
+CFBundleDisplayName: Jarvis
+CFBundleIdentifier: io.github.jdttwysc-prog.orbit
+CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName: AppIcon
+AppIcon60x60@2x.png AppIcon76x76@2x~ipad.png Assets.car Info.plist Metadata.appintents Orbit PkgInfo PrivacyInfo.xcprivacy 
