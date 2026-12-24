@@ -1,6 +1,6 @@
 # Als richtige iPhone-App (TestFlight, App Store)
 
-Die App ist fertig gebaut. GitHub baut sie bei jeder Änderung kostenlos auf einem Mac und startet sie auf einem simulierten iPhone. Bild und Protokoll liegen im Zweig `ios`. Es fehlt nur das Entwicklerkonto bei Apple.
+GitHub baut die App bei jeder Änderung kostenlos auf einem Mac und startet sie auf einem simulierten iPhone. Bild und Protokoll liegen im Zweig `ios`, der Verlauf im Zweig `ios-stand`. Steht dort `Ergebnis: success`, fehlt nur noch das Entwicklerkonto bei Apple.
 
 **Was sie mehr kann als das Symbol auf dem Home-Bildschirm:** Sie erinnert selbst an Bettzeit, Einheiten und Termine, auch wenn sie zu ist. Das Briefing läuft bei gesperrtem Bildschirm weiter. Siri startet sie mit „Briefing mit Jarvis“.
 

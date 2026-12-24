@@ -8,6 +8,8 @@ on:
     paths: ['ios/**', '!ios/**.md', '.github/workflows/ios.yml']
 permissions:
   contents: write
+  actions: read
+  checks: read
 concurrency:
   group: ios
   cancel-in-progress: true
@@ -26,6 +28,25 @@ jobs:
           mkdir aus && cd aus && echo "Stand: angenommen, wartet auf einen Mac, $(date -u +%H:%M:%S)" > verlauf.txt
           git init -q -b ios && git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm angenommen
           git push -qf "https://x-access-token:$T@github.com/$R.git" ios
+  # Schreibt mit, wie es dem Mac-Lauf geht, in den Zweig "ios-stand". So sieht man auch, warum er nicht startet.
+  wache:
+    needs: annahme
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: mitschreiben
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          L: ${{ github.run_id }}
+        run: |
+          mkdir aus && cd aus && git init -q -b ios-stand; alt=""
+          for i in $(seq 1 110); do
+            gh api "repos/$R/actions/runs/$L/jobs" --jq '.jobs[]|select(.name!="wache")|[.name,.status,(.conclusion//"-"),(.runner_name//"kein Rechner"),(.labels|join(",")),([.steps[]?|select(.status=="in_progress" or .conclusion=="failure")|.name+":"+(.conclusion//"läuft")]|join(";"))]|@tsv' > neu.txt || true
+            for c in $(gh api "repos/$R/actions/runs/$L/jobs" --jq '.jobs[]|select(.name!="wache" and .status=="completed" and .conclusion!="success")|.id'); do gh api "repos/$R/check-runs/$c/annotations" --jq '.[]|"  Hinweis: "+.message' >> neu.txt || true; done
+            if [ "$(cat neu.txt)" != "$alt" ]; then alt="$(cat neu.txt)"; { date -u +%H:%M:%S; cat neu.txt; echo; } >> stand.txt; git add stand.txt; git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm stand; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$R.git" ios-stand; fi
+            grep -q "^testflight.*completed" neu.txt && break; sleep 20
+          done
   probe:
     needs: annahme
     runs-on: macos-latest
