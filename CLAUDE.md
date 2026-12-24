@@ -1,0 +1,19 @@
+# So änderst du diese App
+
+Dieses Repository ist öffentlich und enthält nur die leere Hülle und verschlüsselte Dateien. Das lesbare Programm liegt im privaten Artefakt "Jarvis" des Besitzers. Er sagt in normalen Sätzen, was er anders haben will. Er programmiert nicht: zeig ihm Bilder statt Technik und antworte kurz auf Deutsch.
+
+## Ablauf
+
+1. **Holen.** Mit den Artefakt-Werkzeugen (claude-artifacts) sein eigenes Artefakt "Jarvis" suchen (`list_artifacts`), Version merken, `werkzeug/werkstatt.json` mit `read_file` lesen. Die Antwort landet als Datei auf der Platte. Fehlen die Werkzeuge oder das Artefakt, sag ihm das und hör auf. Bau nichts nach.
+2. **Auspacken.** `node werkstatt/werkstatt.js auf DATEI` legt alles nach `~/werkstatt`, also außerhalb des Repositorys. Dort zuerst `LIESMICH.md` lesen: Sie sagt, welche Datei was macht und was ihm wichtig ist. Danach `list_files` als Datei speichern und mit `gleich DATEI` prüfen, ob im Artefakt inzwischen etwas neuer ist.
+3. **Ändern und ansehen.** In `~/werkstatt/quelle` (3D) und `~/werkstatt/seite` (Seiten) ändern. `node werkstatt/werkstatt.js bau`, dann `… bild vorher "" schiff galaxie-training` und die Bilder selbst anschauen. Bei großen Änderungen am Aussehen zuerst ein Bild schicken.
+4. **Testen.** `node werkstatt/werkstatt.js test`. Alles muss "ok" sein.
+5. **In die App.** `node werkstatt/werkstatt.js app` packt verschlüsselt nach `fest/`. Nur `fest/` einchecken und auf `main` hochladen. Die App holt sich das beim nächsten Öffnen selbst.
+6. **Sichern.** `node werkstatt/werkstatt.js zu` nennt die Dateien, die mit `publish_files` ins private Artefakt gehören, samt `werkzeug/werkstatt.json`. Hochladen, dann `… zu fertig`. Ohne diesen Schritt geht die Änderung beim nächsten Mal verloren.
+
+## Regeln
+
+- Nie lesbare Quellen, Daten, Namen, Orte oder Schlüssel in dieses Repository, auch nicht in Commit-Texte oder Kommentare.
+- `bild/` und `tag/` nur mit `app.js bild` und `app.js tag` aus der Werkstatt neu packen, nie von Hand ändern.
+- `puls/geraet.txt` ist der öffentliche Gerätecode. Ändert er sich, müssen `bild`, `fest` und `tag` neu gepackt werden.
+- Den Zugang zur Uhr trägt der Besitzer selbst als Repository-Geheimnis ein. Nie im Chat danach fragen.
