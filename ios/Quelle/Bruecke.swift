@@ -92,6 +92,17 @@ final class Bruecke: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessa
         decisionHandler(o.host == Fenster.start.host ? .grant : .deny)
     }
 
+    /// Falls iOS die Zwischenablage nicht freigibt: den Schlüssel von Hand einfügen
+    func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt text: String, defaultText: String?,
+                 initiatedByFrame f: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        guard let oben = w.window?.rootViewController else { return completionHandler(nil) }
+        let a = UIAlertController(title: text, message: nil, preferredStyle: .alert)
+        a.addTextField { $0.text = defaultText; $0.autocorrectionType = .no; $0.autocapitalizationType = .none }
+        a.addAction(UIAlertAction(title: "Abbrechen", style: .cancel) { _ in completionHandler(nil) })
+        a.addAction(UIAlertAction(title: "Fertig", style: .default) { _ in completionHandler(a.textFields?.first?.text) })
+        oben.present(a, animated: true)
+    }
+
     /// iOS räumt bei wenig Speicher auf: dann einfach neu laden statt schwarz zu bleiben
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { lade("") }
 

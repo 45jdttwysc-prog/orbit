@@ -18,4 +18,4 @@ async function code(){const p=await Kern.paar(true);const k=async()=>{try{await 
 const heim=()=>{zeig('Leg mich auf deinen Home-Bildschirm.','',{wege:1,ja:los,jaT:'Erst mal hier öffnen'});frage()};
 try{N.storage?.persist?.();const k=aus(location.hash);if(k)await Kern.nimm(k);const link=k||await Kern.lies('link').catch(()=>null);
 if(ios&&!app&&link&&(k||/[?&]heim\b/.test(location.search))){adresse(link);return heim()}
-const p=await Kern.paar();if(!p)return window.__nativ?code():sperre();los()}catch(e){zeig('Das hat nicht geklappt.',String(e?.message||e),{ja:()=>location.reload(),jaT:'Nochmal'})}})();
+const p=await Kern.paar();if(!p)return sperre();los()}catch(e){zeig('Das hat nicht geklappt.',String(e?.message||e),{ja:()=>location.reload(),jaT:'Nochmal'})}})();

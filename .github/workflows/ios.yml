@@ -49,18 +49,25 @@ jobs:
           done
   probe:
     needs: annahme
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Ablage vorbereiten
+        id: ablage
         env:
           T: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
-          mkdir -p aus
+          # Hat ein anderer Mac schon angefangen, ist dieser überflüssig
+          git fetch -q origin ios && git show FETCH_HEAD:verlauf.txt | grep -q gestartet && exit 0
+          echo "ja=1" >> "$GITHUB_OUTPUT"; mkdir -p aus
           cat > "$RUNNER_TEMP/ablegen.sh" <<'A'
           cd aus && { echo "Stand: $1, $(date -u +%H:%M:%S)" >> verlauf.txt; }
           [ -d .git ] || git init -q -b ios
@@ -69,6 +76,7 @@ jobs:
           A
           bash "$RUNNER_TEMP/ablegen.sh" gestartet
       - name: bauen
+        if: steps.ablage.outputs.ja
         timeout-minutes: 15
         run: |
           set -o pipefail
@@ -77,11 +85,13 @@ jobs:
           xcodebuild -version | tee ../aus/protokoll.txt
           xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD' | sort -u | tee -a ../aus/protokoll.txt
       - name: gebaut
+        if: steps.ablage.outputs.ja
         env:
           T: ${{ github.token }}
           R: ${{ github.repository }}
         run: bash "$RUNNER_TEMP/ablegen.sh" gebaut
       - name: starten
+        if: steps.ablage.outputs.ja
         timeout-minutes: 10
         run: |
           G=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
@@ -92,7 +102,7 @@ jobs:
           xcrun simctl io "$G" screenshot aus/bild.png
           xcrun simctl spawn "$G" launchctl list | grep -c "$KENNUNG" | sed 's/^/läuft noch: /' | tee -a aus/protokoll.txt
       - name: ablegen
-        if: always()
+        if: always() && steps.ablage.outputs.ja
         env:
           T: ${{ github.token }}
           R: ${{ github.repository }}

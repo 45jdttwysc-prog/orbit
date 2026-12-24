@@ -16,7 +16,7 @@ GitHub baut die App bei jeder Änderung kostenlos auf einem Mac und startet sie 
    - `APPLE_ISSUER`: die Aussteller-ID (Issuer ID)
    - `APPLE_KEY`: der ganze Inhalt der geladenen Datei
 6. **Losschicken.** Actions, „ios“, „Run workflow“. Danach in App Store Connect unter TestFlight eine interne Gruppe anlegen und den eigenen Apple-Account eintragen.
-7. **Laden.** Auf dem iPhone „TestFlight“ aus dem App Store laden, dort liegt Jarvis. Beim ersten Start zeigt sie einen eigenen Gerätecode. Er kommt als zweite Zeile in `puls/geraet.txt`, danach `bild`, `fest` und `tag` neu packen.
+7. **Laden.** Auf dem iPhone „TestFlight“ aus dem App Store laden, dort liegt Jarvis. Beim ersten Start will sie einmal aufgeschlossen werden: Jarvis in Claude öffnen, „ohne claude“ eintippen, „schlüssel kopieren“, dann in der App „schlüssel einfügen“.
 
 Ein Stand in TestFlight gilt 90 Tage, dann genügt Schritt 6. Neues am Programm selbst kommt ohne neuen Stand an.
 
