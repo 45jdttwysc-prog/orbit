@@ -1,0 +1,28 @@
+name: puls
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: puls
+  cancel-in-progress: true
+jobs:
+  puls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: node puls/puls.js aus
+        env:
+          GARMIN: ${{ secrets.GARMIN }}
+      - name: ablegen
+        env:
+          T: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          [ -f aus/puls.json ] || exit 0
+          cd aus && git init -q -b live && git add puls.json
+          git -c user.name=puls -c user.email=puls@users.noreply.github.com commit -qm puls
+          git push -qf "https://x-access-token:$T@github.com/$R.git" live
