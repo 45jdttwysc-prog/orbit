@@ -8,3 +8,8 @@ CFBundleDisplayName: Jarvis
 CFBundleIdentifier: io.github.jdttwysc-prog.orbit
 CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName: AppIcon
 AppIcon60x60@2x.png AppIcon76x76@2x~ipad.png Assets.car Info.plist Metadata.appintents Orbit PkgInfo PrivacyInfo.xcprivacy 
+Start der Probe: 23:35:54
+hochgefahren: 23:40:06
+io.github.jdttwysc-prog.orbit: 22073
+läuft noch: 1
+Ergebnis: success
