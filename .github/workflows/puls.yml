@@ -1,7 +1,8 @@
 name: puls
 on:
   schedule:
-    - cron: '4,24,44 3-21 * * *'
+    - cron: '4,24,44 3,4,10-21 * * *'
+    - cron: '3-59/8 5-9 * * *'
   workflow_dispatch:
   push:
     branches: [main]
