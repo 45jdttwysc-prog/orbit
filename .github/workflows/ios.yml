@@ -14,7 +14,20 @@ concurrency:
 env:
   KENNUNG: ${{ vars.KENNUNG || 'io.github.jdttwysc-prog.orbit' }}
 jobs:
+  annahme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: angenommen
+        env:
+          T: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          mkdir aus && cd aus && echo "Stand: angenommen, wartet auf einen Mac, $(date -u +%H:%M:%S)" > verlauf.txt
+          git init -q -b ios && git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm angenommen
+          git push -qf "https://x-access-token:$T@github.com/$R.git" ios
   probe:
+    needs: annahme
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
