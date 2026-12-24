@@ -31,17 +31,5 @@ return{v:1,...K[0],...(K[1]?{w:K.slice(1)}:{}),d:b64(Buffer.concat([i2,Buffer.fr
 (async()=>{const K=(process.env.GARMIN||'').trim(),a=await fetch(BASIS+'/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{authorization:'ApiKey '+K,accept:'*/*'}});console.log('Anmeldung: '+a.status);if(!a.ok)process.exit(1);let T=(await a.text()).trim();if(T[0]=='{'){const j=JSON.parse(T);T=j.access_token||j.token||''}T=T.replace(/^"|"$/g,'');
 const h=vor(0),g=vor(1),ab=vor(7),E={},roh=async u=>fetch(BASIS+u,{headers:{authorization:'Bearer '+T,accept:'*/*'},signal:AbortSignal.timeout(2e4)});
 const hol=async(n,u)=>{try{const r=await roh(u);console.log(n+': '+r.status);E[n]={s:r.status};if(r.ok&&r.status!=204){const x=await r.text();try{E[n].d=JSON.parse(x)}catch(e){E[n].t=x.slice(0,300)}}else E[n].t=(await r.text()).slice(0,300)}catch(e){console.log(n+': '+e.name)}return E[n]?.d};
-await hol('dailySleep','/sleep-service/sleep/dailySleep?date='+h);
-await hol('summaries',`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${g}&endDate=${h}`);
-await hol('hrv','/hrv-service/hrv/'+h);
-await hol('bb',`/wellness-service/wellness/bodyBattery/reports/daily?startDate=${g}&endDate=${h}&chunks=96`);
-await hol('puls','/wellness-service/wellness/dailyHeartRate?date='+h);
-await hol('tag','/usersummary-service/usersummary/daily?calendarDate='+h);
-await hol('maxmet',`/metrics-service/metrics/maxmet/daily/${vor(30)}/${h}`);
-await hol('alter','/fitnessage-service/fitnessage/v2/'+h);
-await hol('stress',`/usersummary-service/stats/stress/daily/${ab}/${h}`);
-await hol('zonen','/biometric-service/heartRateZones/v2');
-const L=await hol('liste',`/activitylist-service/activities/search/activities?limit=6&startDate=${ab}&endDate=${h}`);
-const lauf=(L||[]).find(x=>/run/.test(x.activityType?.typeKey||''));
-if(lauf){await hol('einheit','/activity-service/activity/'+lauf.activityId);const r=await roh('/download-service/files/activity/'+lauf.activityId);console.log('datei: '+r.status);if(r.ok){const b=Buffer.from(await r.arrayBuffer());E.datei={n:b.length,b:b.toString('base64')}}}
+await hol('verlauf','/sleep-service/sleep/dailySleepData?date='+h+'&nonSleepBufferMinutes=60');
 fs.mkdirSync('aus',{recursive:true});fs.writeFileSync('aus/probe.json',JSON.stringify(await packe(fs.readFileSync(path.join(__dirname,'geraet.txt'),'utf8'),E)));console.log('abgelegt')})().catch(e=>{console.log('Fehler: '+e.name);process.exit(1)});
