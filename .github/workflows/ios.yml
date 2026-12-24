@@ -1,0 +1,81 @@
+name: ios
+# Baut die iPhone-App auf einem Mac von GitHub, startet sie auf einem simulierten iPhone und legt Bild und Protokoll in den Zweig "ios".
+# Sind die vier Apple-Schlüssel hinterlegt (siehe ios/ANLEITUNG.md), geht sie danach von selbst an TestFlight.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', '!ios/**.md', '.github/workflows/ios.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: true
+env:
+  KENNUNG: ${{ vars.KENNUNG || 'io.github.jdttwysc-prog.orbit' }}
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: bauen
+        run: |
+          set -o pipefail; mkdir -p aus
+          command -v xcodegen >/dev/null || brew install --quiet xcodegen
+          cd ios && xcodegen generate --quiet
+          xcodebuild -version | tee ../aus/protokoll.txt
+          xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD' | sort -u | tee -a ../aus/protokoll.txt
+      - name: starten
+        run: |
+          G=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$G" -b >/dev/null
+          xcrun simctl install "$G" ios/bau/Build/Products/Release-iphonesimulator/Orbit.app
+          xcrun simctl launch "$G" "$KENNUNG" | tee -a aus/protokoll.txt
+          sleep 45
+          xcrun simctl io "$G" screenshot aus/bild.png
+          xcrun simctl spawn "$G" launchctl list | grep -c "$KENNUNG" | sed 's/^/läuft noch: /' | tee -a aus/protokoll.txt
+      - name: ablegen
+        if: always()
+        env:
+          T: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          mkdir -p aus && cd aus && echo "Ergebnis: ${{ job.status }}" >> protokoll.txt
+          git init -q -b ios && git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm ios
+          git push -qf "https://x-access-token:$T@github.com/$R.git" ios
+  testflight:
+    needs: probe
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      APPLE_TEAM: ${{ secrets.APPLE_TEAM }}
+      APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      APPLE_ISSUER: ${{ secrets.APPLE_ISSUER }}
+      APPLE_KEY: ${{ secrets.APPLE_KEY }}
+    steps:
+      - name: Schlüssel da?
+        id: da
+        run: |
+          if [ -n "$APPLE_TEAM" ] && [ -n "$APPLE_KEY_ID" ] && [ -n "$APPLE_ISSUER" ] && [ -n "$APPLE_KEY" ]; then echo "ja=1" >> "$GITHUB_OUTPUT"; else echo "Noch keine Apple-Schlüssel, hier ist Schluss."; fi
+      - uses: actions/checkout@v5
+        if: steps.da.outputs.ja
+        with:
+          persist-credentials: false
+      - name: packen und an TestFlight
+        if: steps.da.outputs.ja
+        run: |
+          set -o pipefail
+          command -v xcodegen >/dev/null || brew install --quiet xcodegen
+          K="$RUNNER_TEMP/apple.p8"; printf '%s\n' "$APPLE_KEY" > "$K"; chmod 600 "$K"
+          A=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER")
+          cd ios && xcodegen generate --quiet
+          xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -destination 'generic/platform=iOS' -archivePath bau/Orbit.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} DEVELOPMENT_TEAM="$APPLE_TEAM" CODE_SIGNING_ALLOWED=NO archive | grep -E 'error:|ARCHIVE'
+          cat > bau/export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$APPLE_TEAM</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath bau/Orbit.xcarchive -exportOptionsPlist bau/export.plist -exportPath bau/fertig "${A[@]}" | grep -E 'error|EXPORT|Upload'
+          rm -f "$K"

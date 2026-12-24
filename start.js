@@ -1,6 +1,6 @@
 /* Türsteher: Ist das Gerät bekannt, geht es direkt in die App. Sonst zeigt er einmal den Gerätecode. */
 (async()=>{const $=i=>document.getElementById(i),zeig=(t,p,k,f)=>{$('t').textContent=t;$('p').textContent=p||'';$('b').hidden=!k;$('b').textContent=k||'';$('b').onclick=f||null};
-const ios=/iP(hone|ad|od)/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent),app=window.__nativ||navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 if(!('serviceWorker'in navigator)||!window.crypto?.subtle)return zeig('Dieser Browser kann das nicht.','Öffne die Seite in Safari.');
 if(ios&&!app)return zeig('Leg mich auf den Home-Bildschirm.','Teilen antippen, „Zum Home-Bildschirm“, dann von dort öffnen.');
 try{navigator.storage?.persist?.();const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(j=>{navigator.serviceWorker.addEventListener('controllerchange',j,{once:true});setTimeout(j,3000)});r.update().catch(()=>{});

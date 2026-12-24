@@ -15,5 +15,6 @@ Dieses Repository ist öffentlich und enthält nur die leere Hülle und verschl�
 
 - Nie lesbare Quellen, Daten, Namen, Orte oder Schlüssel in dieses Repository, auch nicht in Commit-Texte oder Kommentare.
 - `bild/` und `tag/` nur mit `app.js bild` und `app.js tag` aus der Werkstatt neu packen, nie von Hand ändern.
-- `puls/geraet.txt` ist der öffentliche Gerätecode. Ändert er sich, müssen `bild`, `fest` und `tag` neu gepackt werden.
+- `puls/geraet.txt` ist der öffentliche Gerätecode. Er darf mehrere Zeilen haben, je Gerät eine. Ändert er sich, müssen `bild`, `fest` und `tag` neu gepackt werden.
 - Den Zugang zur Uhr trägt der Besitzer selbst als Repository-Geheimnis ein. Nie im Chat danach fragen.
+- `ios/` ist die Hülle für TestFlight und App Store. Sie zeigt dieselbe Seite, deshalb braucht eine Änderung am Programm dort nichts. Der Lauf `ios` baut und startet sie, das Ergebnis liegt im Zweig `ios`. Neue Geräte: Code als weitere Zeile in `puls/geraet.txt`.
