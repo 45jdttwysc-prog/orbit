@@ -11,4 +11,6 @@ const kennung=async code=>b64((await crypto.subtle.digest('SHA-256',un(code))).s
 const einer=async(kopf,p)=>{const e=await crypto.subtle.importKey('raw',un(kopf.e),{name:'ECDH',namedCurve:'P-256'},false,[]),g=await crypto.subtle.deriveBits({name:'ECDH',public:e},p.privat,256),h=await crypto.subtle.importKey('raw',g,'HKDF',false,['deriveKey']),w=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:un(kopf.s),info:te.encode('jarvis-paket')},h,{name:'AES-GCM',length:256},false,['decrypt']);const roh=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(kopf.i)},w,un(kopf.k));return crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt'])};
 const auf=(s,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},s,b.slice(12));
 const oeffnen=async(kopf,p)=>{let f;for(const q of[kopf,...(kopf.w||[])])try{return await einer(q,p)}catch(e){f=e}throw f};
-return{paar,nimm,kennung,oeffnen,auf,un,lies,merk}})();
+/* Kurzer Code: Die Datei kurz.json enthält den Schlüssel, noch einmal verschlossen. Aufschließen kostet absichtlich viel Rechenzeit, Raten lohnt nicht */
+const kurz=async c=>{const r=await fetch('kurz.json',{cache:'no-store'});if(!r.ok)throw Error('fetch');const j=await r.json(),h=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey']),s=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(j.s),iterations:j.n},h,{name:'AES-GCM',length:256},false,['decrypt']);return new TextDecoder().decode(await auf(s,un(j.d)))};
+return{kurz,paar,nimm,kennung,oeffnen,auf,un,lies,merk}})();

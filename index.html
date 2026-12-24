@@ -18,10 +18,12 @@ button{background:#f6efe2;color:#000;font-weight:600}button:focus-visible{outlin
 .feld{background:#15110c;color:#f2a65a;text-transform:none;word-break:break-all;font-size:13px;text-align:left;user-select:all;-webkit-user-select:all}
 ol{list-style:none;padding:0;display:grid;gap:4px;text-align:left}li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:12px;min-height:58px;font-size:17px}li svg{width:44px;height:44px;padding:9px;border-radius:12px;background:#15110c;fill:none;stroke:#f2a65a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}small{display:block;color:#b9ae9c;font-size:13px}
 .leise{background:none;color:#b9ae9c;font-weight:400}
+#kc{width:100%;min-height:64px;border:0;border-radius:14px;background:#15110c;color:#f6efe2;font:600 26px/1 inherit;font-family:inherit;letter-spacing:.14em;text-align:center;text-transform:lowercase}#kc::placeholder{color:#5e5548}#kc:focus{outline:2px solid #f2a65a}
 [hidden]{display:none!important}
 </style></head>
 <body><div class="loch" aria-hidden="true"><i class="schein"></i><i class="ring"></i><i class="scheibe"></i></div>
 <main><h1 id="t" role="status">Moment.</h1><p id="p"></p><div class="feld" id="f" hidden></div>
+<form id="kf" hidden><input id="kc" aria-label="Code, zehn Zeichen" placeholder="_____ _____" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
 <ol id="w" hidden><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg><span>Teilen antippen<small>Fehlt es, zuerst die drei Punkte</small></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Zum Home-Bildschirm</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Hinzufügen, fertig</span></li></ol>
 <button id="b" hidden></button><button id="c" class="leise" hidden></button></main>
 <script src="kern.js"></script><script src="start.js"></script></body></html>
