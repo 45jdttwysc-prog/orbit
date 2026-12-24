@@ -1,8 +1,11 @@
 name: ios
 # Baut die iPhone-App auf einem Mac von GitHub, startet sie auf einem simulierten iPhone und legt Bild und Protokoll in den Zweig "ios".
 # Sind die vier Apple-Schlüssel hinterlegt (siehe ios/ANLEITUNG.md), geht sie danach von selbst an TestFlight.
+# GitHub hat zeitweise zu wenige Macs und streicht wartende Läufe nach etwa 15 Minuten. Darum stündlich ein neuer Versuch, bis dieser Stand einmal gebaut wurde.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '37 * * * *'
   push:
     branches: [main]
     paths: ['ios/**', '!ios/**.md', '.github/workflows/ios.yml']
@@ -19,18 +22,31 @@ jobs:
   annahme:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      arbeit: ${{ steps.da.outputs.arbeit }}
+      apple: ${{ steps.da.outputs.apple }}
+      baum: ${{ steps.da.outputs.baum }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: angenommen
+        id: da
         env:
           T: ${{ github.token }}
           R: ${{ github.repository }}
+          APPLE: ${{ secrets.APPLE_TEAM && secrets.APPLE_KEY_ID && secrets.APPLE_ISSUER && secrets.APPLE_KEY && '1' }}
         run: |
+          B=$(git rev-parse HEAD:ios); echo "baum=$B" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = schedule ] && git fetch -q origin ios && [ "$(git show FETCH_HEAD:baum 2>/dev/null)" = "$B" ]; then echo "Dieser Stand ist schon gebaut."; exit 0; fi
+          echo "arbeit=1" >> "$GITHUB_OUTPUT"; echo "apple=$APPLE" >> "$GITHUB_OUTPUT"
           mkdir aus && cd aus && echo "Stand: angenommen, wartet auf einen Mac, $(date -u +%H:%M:%S)" > verlauf.txt
           git init -q -b ios && git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm angenommen
           git push -qf "https://x-access-token:$T@github.com/$R.git" ios
   # Schreibt mit, wie es dem Mac-Lauf geht, in den Zweig "ios-stand". So sieht man auch, warum er nicht startet.
   wache:
     needs: annahme
+    if: needs.annahme.outputs.arbeit
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -45,14 +61,17 @@ jobs:
             gh api "repos/$R/actions/runs/$L/jobs" --jq '.jobs[]|select(.name!="wache")|[.name,.status,(.conclusion//"-"),(.runner_name//"kein Rechner"),(.labels|join(",")),([.steps[]?|select(.status=="in_progress" or .conclusion=="failure")|.name+":"+(.conclusion//"läuft")]|join(";"))]|@tsv' > neu.txt || true
             for c in $(gh api "repos/$R/actions/runs/$L/jobs" --jq '.jobs[]|select(.name!="wache" and .status=="completed" and .conclusion!="success")|.id'); do gh api "repos/$R/check-runs/$c/annotations" --jq '.[]|"  Hinweis: "+.message' >> neu.txt || true; done
             if [ "$(cat neu.txt)" != "$alt" ]; then alt="$(cat neu.txt)"; { date -u +%H:%M:%S; cat neu.txt; echo; } >> stand.txt; git add stand.txt; git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm stand; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$R.git" ios-stand; fi
-            grep -q "^testflight.*completed" neu.txt && break; sleep 20
+            grep -q '^probe' neu.txt && ! grep -qE '\s(queued|in_progress|waiting|pending)\s' neu.txt && break; sleep 20
           done
   probe:
     needs: annahme
+    if: needs.annahme.outputs.arbeit
+    outputs:
+      gut: ${{ steps.ende.outputs.gut }}
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-latest, macos-15, macos-26]
+        mac: [macos-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
@@ -102,15 +121,19 @@ jobs:
           xcrun simctl io "$G" screenshot aus/bild.png
           xcrun simctl spawn "$G" launchctl list | grep -c "$KENNUNG" | sed 's/^/läuft noch: /' | tee -a aus/protokoll.txt
       - name: ablegen
+        id: ende
         if: always() && steps.ablage.outputs.ja
         env:
           T: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
           echo "Ergebnis: ${{ job.status }}" >> aus/protokoll.txt
+          echo "${{ needs.annahme.outputs.baum }}" > aus/baum
+          [ "${{ job.status }}" = success ] && echo "gut=1" >> "$GITHUB_OUTPUT"
           bash "$RUNNER_TEMP/ablegen.sh" "fertig: ${{ job.status }}"
   testflight:
-    needs: probe
+    needs: [annahme, probe]
+    if: ${{ !cancelled() && needs.probe.outputs.gut && needs.annahme.outputs.apple }}
     runs-on: macos-latest
     timeout-minutes: 40
     env:
@@ -119,16 +142,10 @@ jobs:
       APPLE_ISSUER: ${{ secrets.APPLE_ISSUER }}
       APPLE_KEY: ${{ secrets.APPLE_KEY }}
     steps:
-      - name: Schlüssel da?
-        id: da
-        run: |
-          if [ -n "$APPLE_TEAM" ] && [ -n "$APPLE_KEY_ID" ] && [ -n "$APPLE_ISSUER" ] && [ -n "$APPLE_KEY" ]; then echo "ja=1" >> "$GITHUB_OUTPUT"; else echo "Noch keine Apple-Schlüssel, hier ist Schluss."; fi
       - uses: actions/checkout@v5
-        if: steps.da.outputs.ja
         with:
           persist-credentials: false
       - name: packen und an TestFlight
-        if: steps.da.outputs.ja
         run: |
           set -o pipefail
           command -v xcodegen >/dev/null || brew install --quiet xcodegen
