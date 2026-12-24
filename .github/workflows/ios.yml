@@ -15,7 +15,8 @@ permissions:
   checks: read
 concurrency:
   group: ios
-  cancel-in-progress: true
+  # Der stündliche Versuch wartet, bis ein laufender Bau fertig ist. Nur eine neue Änderung löst ihn ab
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 env:
   KENNUNG: ${{ vars.KENNUNG || 'io.github.jdttwysc-prog.orbit' }}
 jobs:
