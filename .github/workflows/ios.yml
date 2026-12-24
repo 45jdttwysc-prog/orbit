@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-15, macos-latest]
+        mac: [macos-15-intel, macos-latest]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -108,7 +108,8 @@ jobs:
           xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD' | sort -u | tee -a ../aus/protokoll.txt
           # Dasselbe Paket, das später an Apple geht, nur ohne Unterschrift
           xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -destination 'generic/platform=iOS' -archivePath bau/Orbit.xcarchive -derivedDataPath bau CODE_SIGNING_ALLOWED=NO archive 2>&1 | grep -E 'error:|ARCHIVE' | sort -u | tee -a ../aus/protokoll.txt
-          I=bau/Orbit.xcarchive/Products/Applications/Orbit.app/Info.plist; for k in DTSDKName MinimumOSVersion CFBundleDisplayName CFBundleIdentifier CFBundleIconName; do echo "$k: $(/usr/libexec/PlistBuddy -c "Print $k" $I)"; done | tee -a ../aus/protokoll.txt
+          I=bau/Orbit.xcarchive/Products/Applications/Orbit.app/Info.plist; for k in DTSDKName MinimumOSVersion CFBundleDisplayName CFBundleIdentifier CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName; do echo "$k: $(/usr/libexec/PlistBuddy -c "Print $k" $I 2>/dev/null)"; done | tee -a ../aus/protokoll.txt
+          ls bau/Orbit.xcarchive/Products/Applications/Orbit.app | tr '\n' ' ' | tee -a ../aus/protokoll.txt; echo >> ../aus/protokoll.txt
       - name: gebaut
         if: steps.ablage.outputs.ja
         env:
@@ -117,10 +118,12 @@ jobs:
         run: bash "$RUNNER_TEMP/ablegen.sh" gebaut
       - name: starten
         if: steps.ablage.outputs.ja
-        timeout-minutes: 10
+        # Das erste Hochfahren dauert auf Intel-Macs fast zehn Minuten
+        timeout-minutes: 25
         run: |
+          zeit() { echo "$1: $(date -u +%H:%M:%S)" | tee -a aus/protokoll.txt; }; zeit 'Start der Probe'
           G=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
-          xcrun simctl bootstatus "$G" -b >/dev/null
+          xcrun simctl bootstatus "$G" -b >/dev/null; zeit hochgefahren
           xcrun simctl install "$G" ios/bau/Build/Products/Release-iphonesimulator/Orbit.app
           xcrun simctl launch "$G" "$KENNUNG" | tee -a aus/protokoll.txt
           sleep 45
