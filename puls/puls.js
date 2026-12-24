@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Holt alle paar Minuten die eigenen Werte über die offizielle persönliche Garmin-Schnittstelle, macht sie klein,
    verschlüsselt sie für genau ein Gerät und legt sie als eine Datei ab. Im Protokoll steht nie ein Wert.
-   node puls.js ZIELORDNER      Schlüssel in GARMIN, Gerätecode in geraet.txt neben diesem Skript */
+   node puls.js ZIELORDNER      Schlüssel in GARMIN, Gerätecode in geraet.txt neben diesem Skript
+   In GitHub liegt der Schlüssel unter Settings, Secrets and variables, Actions, als GARMIN. */
 process.env.TZ=process.env.ZONE||'Europe/Berlin';
 const fs=require('fs'),path=require('path'),{webcrypto:w}=require('crypto'),S=w.subtle,te=new TextEncoder,b64=b=>Buffer.from(b).toString('base64url'),un=s=>Buffer.from(s,'base64url');
 const BASIS=process.env.GARMIN_BASIS||'https://personal.connectapi.garmin.com',p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),vor=n=>{const d=new Date;d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return iso(d)};
