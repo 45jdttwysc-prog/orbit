@@ -4,7 +4,7 @@ Dieses Repository ist öffentlich und enthält nur die leere Hülle und verschl�
 
 ## Ablauf
 
-1. **Holen.** Mit den Artefakt-Werkzeugen (claude-artifacts) sein eigenes Artefakt "Jarvis" suchen (`list_artifacts`), Version merken, `werkzeug/werkstatt.json` mit `read_file` lesen. Die Antwort landet als Datei auf der Platte. Fehlen die Werkzeuge oder das Artefakt, sag ihm das und hör auf. Bau nichts nach.
+1. **Holen.** Mit den Artefakt-Werkzeugen (claude-artifacts) sein eigenes Artefakt "Jarvis" suchen (`list_artifacts`), Version merken, die Datei mit `read_file` und `paths: ["werkzeug/werkstatt.json"]` holen (nicht mit `path`, dafür ist sie zu groß). Sie landet auf der Platte, die Antwort nennt den Ort. Fehlen die Werkzeuge oder das Artefakt, sag ihm das und hör auf. Bau nichts nach.
 2. **Auspacken.** `node werkstatt/werkstatt.js auf DATEI` legt alles nach `~/werkstatt`, also außerhalb des Repositorys. Dort zuerst `LIESMICH.md` lesen: Sie sagt, welche Datei was macht und was ihm wichtig ist. Danach `list_files` als Datei speichern und mit `gleich DATEI` prüfen, ob im Artefakt inzwischen etwas neuer ist.
 3. **Ändern und ansehen.** In `~/werkstatt/quelle` (3D) und `~/werkstatt/seite` (Seiten) ändern. `node werkstatt/werkstatt.js bau`, dann `… bild vorher "" schiff galaxie-training` und die Bilder selbst anschauen. Bei großen Änderungen am Aussehen zuerst ein Bild schicken.
 4. **Testen.** `node werkstatt/werkstatt.js test`. Alles muss "ok" sein.
