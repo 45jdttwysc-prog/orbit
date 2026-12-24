@@ -1,6 +1,11 @@
 name: puls
 on:
+  schedule:
+    - cron: '4,24,44 3-21 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['puls/**', '.github/workflows/puls.yml']
 permissions:
   contents: write
 concurrency:
