@@ -21,14 +21,34 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: bauen
+      - name: Ablage vorbereiten
+        env:
+          T: ${{ github.token }}
+          R: ${{ github.repository }}
         run: |
-          set -o pipefail; mkdir -p aus
+          mkdir -p aus
+          cat > "$RUNNER_TEMP/ablegen.sh" <<'A'
+          cd aus && { echo "Stand: $1, $(date -u +%H:%M:%S)" >> verlauf.txt; }
+          [ -d .git ] || git init -q -b ios
+          git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm "$1"
+          git push -qf "https://x-access-token:$T@github.com/$R.git" ios
+          A
+          bash "$RUNNER_TEMP/ablegen.sh" gestartet
+      - name: bauen
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
           command -v xcodegen >/dev/null || brew install --quiet xcodegen
           cd ios && xcodegen generate --quiet
           xcodebuild -version | tee ../aus/protokoll.txt
           xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:|BUILD' | sort -u | tee -a ../aus/protokoll.txt
+      - name: gebaut
+        env:
+          T: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: bash "$RUNNER_TEMP/ablegen.sh" gebaut
       - name: starten
+        timeout-minutes: 10
         run: |
           G=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
           xcrun simctl bootstatus "$G" -b >/dev/null
@@ -43,9 +63,8 @@ jobs:
           T: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
-          mkdir -p aus && cd aus && echo "Ergebnis: ${{ job.status }}" >> protokoll.txt
-          git init -q -b ios && git add . && git -c user.name=ios -c user.email=ios@users.noreply.github.com commit -qm ios
-          git push -qf "https://x-access-token:$T@github.com/$R.git" ios
+          echo "Ergebnis: ${{ job.status }}" >> aus/protokoll.txt
+          bash "$RUNNER_TEMP/ablegen.sh" "fertig: ${{ job.status }}"
   testflight:
     needs: probe
     runs-on: macos-latest
