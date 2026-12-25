@@ -19,7 +19,7 @@ const nimm=async t=>{let k=aus(t);if(!k){const c=String(t).toLowerCase().replace
 /* Kurzer Code zum Abtippen. Er steht nur in der privaten Seite in Claude */
 function sperre(t='Dein Code?'){zeig(t,'Zehn Zeichen. Er steht in Claude auf der Seite „ohne claude“.',{ja:()=>nimm($('kc').value),jaT:'Aufschließen',nein:code,neinT:'Ich habe keinen Code',ein:1})}
 /* Ohne Link: Das Gerät macht sich einen eigenen Schlüssel und zeigt nur den öffentlichen Code */
-async function code(){const p=await Kern.paar(true);const k=async()=>{try{await N.clipboard.writeText(p.code)}catch(e){getSelection().selectAllChildren($('f'))}$('b').textContent='Kopiert. Nochmal prüfen';$('b').onclick=los};zeig('Das ist dein Gerätecode.','Schick ihn Jarvis im Chat. Er ist kein Geheimnis.',{feld:p.code,ja:k,jaT:'Code kopieren',nein:()=>sperre(),neinT:'Zurück'})}
+async function code(){const p=await Kern.paar(true);const k=async()=>{try{await N.clipboard.writeText(p.code)}catch(e){getSelection().selectAllChildren($('f'))}$('b').textContent='Kopiert. Nochmal prüfen';$('b').onclick=los};zeig('Das ist dein Gerätecode.','Schick ihn Chiron im Chat. Er ist kein Geheimnis.',{feld:p.code,ja:k,jaT:'Code kopieren',nein:()=>sperre(),neinT:'Zurück'})}
 $('kf').onsubmit=e=>{e.preventDefault();nimm($('kc').value)};$('kc').oninput=()=>{const e=$('kc');if(aus(e.value))return nimm(e.value);const c=e.value.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10);e.value=c.length>5?c.slice(0,5)+' '+c.slice(5):c;if(c.length==10)nimm(c)};
 const heim=()=>{zeig('Leg mich auf deinen Home-Bildschirm.','',{wege:1,ja:los,jaT:'Erst mal hier öffnen'});if(dienstDa)frage().catch(()=>{})};
 try{N.storage?.persist?.();const k=aus(location.hash);if(k)await Kern.nimm(k);const link=k||await Kern.lies('link').catch(()=>null);
