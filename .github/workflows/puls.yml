@@ -9,15 +9,15 @@ on:
     paths: ['puls/**', '.github/workflows/puls.yml']
 permissions:
   contents: write
-# Morgens (5:30 bis 8:30) und abends (20:00 bis 21:50, deutsche Zeit) bleibt ein Lauf wach und holt alle 4 Minuten.
-# GitHub startet geplante Läufe unpünktlich, darum wartet ein früher gestarteter Lauf auf das Fenster.
+# Von 5:30 bis 21:50 (deutsche Zeit) bleibt immer ein Lauf wach: morgens und abends alle 4, dazwischen alle 7 Minuten.
+# GitHub startet geplante Läufe unpünktlich und beendet jeden nach 6 Stunden, darum löst der nächste den vorigen ab.
 concurrency:
   group: puls
   cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   puls:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,13 +42,13 @@ jobs:
             read -r h m <<< "$(TZ=Europe/Berlin date '+%H %M')"
             jetzt=$((10#$h*60+10#$m))
             warte=0
-            for fenster in "240 330 510" "1110 1200 1310"; do
-              read -r ab von bis <<< "$fenster"
-              if [ $jetzt -ge $von ] && [ $jetzt -lt $bis ]; then warte=240
-              elif [ $jetzt -ge $ab ] && [ $jetzt -lt $von ]; then
-                warte=$(( (von-jetzt)*60 )); [ $warte -gt 1500 ] && warte=1500
-              fi
-            done
+            if   [ $jetzt -ge 240 ]  && [ $jetzt -lt 330 ];  then warte=$(( (330-jetzt)*60 )); [ $warte -gt 1500 ] && warte=1500
+            elif [ $jetzt -ge 330 ]  && [ $jetzt -lt 510 ];  then warte=240
+            elif [ $jetzt -ge 510 ]  && [ $jetzt -lt 1200 ]; then warte=420
+            elif [ $jetzt -ge 1200 ] && [ $jetzt -lt 1310 ]; then warte=240
+            fi
+            # kurz vor der 6-Stunden-Grenze sauber enden, der wartende Lauf übernimmt
+            if [ $SECONDS -gt 19800 ]; then warte=0; fi
             if [ $warte -eq 0 ]; then break; fi
             sleep $warte
           done
