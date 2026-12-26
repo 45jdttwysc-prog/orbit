@@ -36,7 +36,7 @@ jobs:
               ( cd aus && git init -q -b live && git add puls.json &&
                 git -c user.name=puls -c user.email=puls@users.noreply.github.com commit -qm puls &&
                 git push -qf "https://x-access-token:$T@github.com/$R.git" live ) || fehler=$((fehler+1))
-            elif [ $fehler -eq 0 ]; then exit 0
+            elif [ -z "$GARMIN" ]; then exit 0
             fi
             [ $fehler -ge 3 ] && exit 1
             read -r h m <<< "$(TZ=Europe/Berlin date '+%H %M')"
