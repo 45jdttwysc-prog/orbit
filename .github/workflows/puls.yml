@@ -9,26 +9,47 @@ on:
     paths: ['puls/**', '.github/workflows/puls.yml']
 permissions:
   contents: write
+# Morgens (5:30 bis 8:30) und abends (20:00 bis 21:50, deutsche Zeit) bleibt ein Lauf wach und holt alle 4 Minuten.
+# GitHub startet geplante Läufe unpünktlich, darum wartet ein früher gestarteter Lauf auf das Fenster.
 concurrency:
   group: puls
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   puls:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: node puls/puls.js aus
+      - name: abgleichen
         env:
           GARMIN: ${{ secrets.GARMIN }}
-      - name: ablegen
-        env:
           T: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
-          [ -f aus/puls.json ] || exit 0
-          cd aus && git init -q -b live && git add puls.json
-          git -c user.name=puls -c user.email=puls@users.noreply.github.com commit -qm puls
-          git push -qf "https://x-access-token:$T@github.com/$R.git" live
+          fehler=0
+          while :; do
+            rm -rf aus
+            if node puls/puls.js aus; then fehler=0; else fehler=$((fehler+1)); fi
+            if [ -f aus/puls.json ]; then
+              ( cd aus && git init -q -b live && git add puls.json &&
+                git -c user.name=puls -c user.email=puls@users.noreply.github.com commit -qm puls &&
+                git push -qf "https://x-access-token:$T@github.com/$R.git" live ) || fehler=$((fehler+1))
+            elif [ $fehler -eq 0 ]; then exit 0
+            fi
+            [ $fehler -ge 3 ] && exit 1
+            read -r h m <<< "$(TZ=Europe/Berlin date '+%H %M')"
+            jetzt=$((10#$h*60+10#$m))
+            warte=0
+            for fenster in "240 330 510" "1110 1200 1310"; do
+              read -r ab von bis <<< "$fenster"
+              if [ $jetzt -ge $von ] && [ $jetzt -lt $bis ]; then warte=240
+              elif [ $jetzt -ge $ab ] && [ $jetzt -lt $von ]; then
+                warte=$(( (von-jetzt)*60 )); [ $warte -gt 1500 ] && warte=1500
+              fi
+            done
+            if [ $warte -eq 0 ]; then break; fi
+            sleep $warte
+          done
+          [ $fehler -eq 0 ]
