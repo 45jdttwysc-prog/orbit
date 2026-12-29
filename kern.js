@@ -12,5 +12,5 @@ const einer=async(kopf,p)=>{const e=await crypto.subtle.importKey('raw',un(kopf.
 const auf=(s,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},s,b.slice(12));
 const oeffnen=async(kopf,p)=>{let f;for(const q of[kopf,...(kopf.w||[])])try{return await einer(q,p)}catch(e){f=e}throw f};
 /* Kurzer Code: Die Datei kurz.json enthält den Schlüssel, noch einmal verschlossen. Aufschließen kostet absichtlich viel Rechenzeit, Raten lohnt nicht */
-const kurz=async c=>{const r=await fetch('kurz.json',{cache:'no-store'});if(!r.ok)throw Error('fetch');const j=await r.json(),h=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey']),s=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(j.s),iterations:j.n},h,{name:'AES-GCM',length:256},false,['decrypt']);return new TextDecoder().decode(await auf(s,un(j.d)))};
+const kurz=async c=>{const r=await fetch((globalThis.TUER?.oben||'')+'kurz.json',{cache:'no-store'});if(!r.ok)throw Error('fetch');const j=await r.json(),h=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey']),s=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(j.s),iterations:j.n},h,{name:'AES-GCM',length:256},false,['decrypt']);return new TextDecoder().decode(await auf(s,un(j.d)))};
 return{kurz,paar,nimm,kennung,oeffnen,auf,un,lies,merk}})();
