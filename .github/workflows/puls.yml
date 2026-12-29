@@ -29,11 +29,15 @@ jobs:
           R: ${{ github.repository }}
         run: |
           fehler=0
+          export LAGER=$PWD/lager.bin
+          # das lange Gedächtnis (verschlüsselt) vom letzten Lauf
+          curl -sfL --max-time 20 -o lager.bin "https://raw.githubusercontent.com/$R/live/lager.bin" || rm -f lager.bin
           while :; do
             rm -rf aus
             if node puls/puls.js aus; then fehler=0; else fehler=$((fehler+1)); fi
             if [ -f aus/puls.json ]; then
-              ( cd aus && git init -q -b live && git add puls.json &&
+              [ -f lager.bin ] && cp lager.bin aus/
+              ( cd aus && git init -q -b live && git add -A &&
                 git -c user.name=puls -c user.email=puls@users.noreply.github.com commit -qm puls &&
                 git push -qf "https://x-access-token:$T@github.com/$R.git" live ) || fehler=$((fehler+1))
             elif [ -z "$GARMIN" ]; then exit 0
