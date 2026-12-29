@@ -1,29 +1,24 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chiron</title>
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#05070b">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chiron"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="symbol-180.png"><link rel="icon" href="symbol-180.png">
 <style>
-*{box-sizing:border-box;margin:0}html,body{height:100%;background:#000;color:#f6efe2;font:400 16px/1.5 ui-monospace,"SF Mono",Menlo,"Courier New",monospace;text-transform:lowercase;-webkit-font-smoothing:antialiased}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:max(28px,env(safe-area-inset-top)) 26px max(28px,env(safe-area-inset-bottom));overflow:hidden}
-.loch{position:relative;width:min(56vw,230px);aspect-ratio:1}
-.loch i{position:absolute;inset:0;border-radius:50%}
-.ring{background:conic-gradient(from 40deg,#7a3f16,#f2a65a,#fff4e0,#f2a65a,#7a3f16,#c9742f,#fff4e0,#7a3f16);-webkit-mask:radial-gradient(circle,#0000 57%,#000 60%,#000 66%,#0000 71%);mask:radial-gradient(circle,#0000 57%,#000 60%,#000 66%,#0000 71%);animation:d 14s linear infinite}
-.schein{background:radial-gradient(circle,#0000 55%,#f2a65a55 62%,#0000 72%);filter:blur(9px)}
-.scheibe{inset:44% -34%!important;border-radius:50%!important;background:linear-gradient(90deg,#0000,#8a4a1e 18%,#f2a65a 34%,#fff4e0 50%,#f2a65a 66%,#8a4a1e 82%,#0000);transform:rotate(-7deg);filter:blur(1.2px)}
-@keyframes d{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.ring{animation:none}}
-main{width:100%;max-width:360px;text-align:center;display:grid;gap:16px}h1{font-size:22px;font-weight:600;letter-spacing:-.01em}p{color:#b9ae9c;font-size:15px}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#05070b;color:#e9eaec;font:400 16px/1.5 ui-monospace,"SF Mono",Menlo,"Courier New",monospace;text-transform:lowercase;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:max(28px,env(safe-area-inset-top)) 26px max(34px,env(safe-area-inset-bottom));overflow:hidden}
+#hi{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;pointer-events:none}
+main{position:relative;width:100%;max-width:360px;text-align:center;display:grid;gap:16px;animation:da .5s backwards}@keyframes da{from{opacity:0;transform:translateY(10px)}}.still main{opacity:0;pointer-events:none;animation:none}h1{font-size:24px;font-weight:300;letter-spacing:.01em}p{color:#8d95a0;font-size:15px}
 button,.feld{font:inherit;text-transform:inherit;border:0;border-radius:14px;min-height:52px;width:100%;padding:12px 16px}
-button{background:#f6efe2;color:#000;font-weight:600}button:focus-visible{outline:2px solid #f2a65a;outline-offset:3px}
-.feld{background:#15110c;color:#f2a65a;text-transform:none;word-break:break-all;font-size:13px;text-align:left;user-select:all;-webkit-user-select:all}
-ol{list-style:none;padding:0;display:grid;gap:4px;text-align:left}li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:12px;min-height:58px;font-size:17px}li svg{width:44px;height:44px;padding:9px;border-radius:12px;background:#15110c;fill:none;stroke:#f2a65a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}small{display:block;color:#b9ae9c;font-size:13px}
-.leise{background:none;color:#b9ae9c;font-weight:400}
-#kc{width:100%;min-height:64px;border:0;border-radius:14px;background:#15110c;color:#f6efe2;font:600 26px/1 inherit;font-family:inherit;letter-spacing:.14em;text-align:center;text-transform:lowercase}#kc::placeholder{color:#5e5548}#kc:focus{outline:2px solid #f2a65a}
+button{background:#eceef0;color:#05070b}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.feld{background:#10141b;color:#cfd8e6;text-transform:none;word-break:break-all;font-size:13px;text-align:left;user-select:all;-webkit-user-select:all}
+ol{list-style:none;padding:0;display:grid;gap:4px;text-align:left}li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:12px;min-height:58px;font-size:17px}li svg{width:44px;height:44px;padding:9px;border-radius:12px;background:#10141b;fill:none;stroke:#dfe6f0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}small{display:block;color:#8d95a0;font-size:13px}
+.leise{background:none;color:#8d95a0;font-weight:400}
+#kc{width:100%;min-height:64px;border:0;border-radius:14px;background:#10141b;color:#fff;font:300 26px/1 inherit;font-family:inherit;letter-spacing:.14em;text-align:center;text-transform:lowercase}#kc::placeholder{color:#4a515c}#kc:focus{outline:1px solid #8d95a0}
 [hidden]{display:none!important}
 </style></head>
-<body><div class="loch" aria-hidden="true"><i class="schein"></i><i class="ring"></i><i class="scheibe"></i></div>
-<main><h1 id="t" role="status">Moment.</h1><p id="p"></p><div class="feld" id="f" hidden></div>
+<body class="still"><canvas id="hi" aria-hidden="true"></canvas>
+<main><h1 id="t" role="status">Chiron öffnet sich.</h1><p id="p"></p><div class="feld" id="f" hidden></div>
 <form id="kf" hidden><input id="kc" aria-label="Code, zehn Zeichen" placeholder="_____ _____" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
 <ol id="w" hidden><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg><span>Teilen antippen<small>Fehlt es, zuerst die drei Punkte</small></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Zum Home-Bildschirm</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Hinzufügen, fertig</span></li></ol>
 <button id="b" hidden></button><button id="c" class="leise" hidden></button></main>
-<script src="kern.js"></script><script src="start.js"></script></body></html>
+<script src="himmel.js"></script><script src="kern.js"></script><script src="start.js"></script></body></html>

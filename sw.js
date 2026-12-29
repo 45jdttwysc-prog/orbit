@@ -1,6 +1,6 @@
 /* Hintergrund der App: hält die verschlüsselten Pakete auf dem Gerät und gibt sie der Seite entschlüsselt weiter. Läuft ohne Netz. */
 importScripts('kern.js');
-const HUELLE=['./','index.html','start.js','kern.js','manifest.webmanifest','symbol-180.png','symbol-512.png'],LAGER='jarvis-1',ORT=new URL('./',self.registration?.scope||location.href).href;
+const HUELLE=['./','index.html','start.js','himmel.js','kern.js','manifest.webmanifest','symbol-180.png','symbol-512.png'],LAGER='jarvis-1',ORT=new URL('./',self.registration?.scope||location.href).href;
 /* Frische Werte von der Uhr legt der Speicherplatz selbst alle paar Minuten verschlüsselt in den Zweig „live“ */
 const LIVE=(()=>{const u=new URL(ORT),m=/^(.+)\.github\.io$/.exec(u.hostname);return m?`https://raw.githubusercontent.com/${m[1]}/${u.pathname.split('/')[1]||u.hostname}/live/puls.json`:ORT+'live/puls.json'})();
 let P={},stand=0,laeuft=null;
