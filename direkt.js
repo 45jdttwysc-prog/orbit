@@ -1,7 +1,7 @@
 /* Zweites Standbein: Manche Browser (eingebaute in anderen Apps, privates Surfen) haben keinen Hintergrunddienst.
    Dann entschlüsselt die Seite selbst, hält alles im Speicher und reicht es an das Programm weiter. */
 const Direkt=(()=>{const ORT=new URL('./',location.href.split('#')[0]).href,PAK=Object.fromEntries(Object.entries(window.TUER?.pakete||{fest:'fest/',tag:'tag/',bild:'bild/'}).map(([n,o])=>[n,new URL(o,ORT).href])),P={},U=new Map,roh=window.fetch.bind(window),td=new TextDecoder,LIVE=(()=>{const u=new URL(ORT),m=/^(.+)\.github\.io$/.exec(u.hostname);return m?`https://raw.githubusercontent.com/${m[1]}/${u.pathname.split('/')[1]||u.hostname}/live/puls.json`:ORT+'live/puls.json'})();
-let paar;const bytes=async u=>{const r=await roh(u);if(!r.ok)throw Error('fehlt '+r.status);return r.arrayBuffer()};
+let paar;const bytes=async u=>{for(let i=0;;i++)try{const r=await roh(u);if(!r.ok)throw Error('fehlt '+r.status);return await r.arrayBuffer()}catch(e){if(i>1)throw e;await new Promise(j=>setTimeout(j,400*(i+1)))}};
 async function paket(n){const r=await roh(PAK[n]+'kopf.json',{cache:'no-store'});if(!r.ok)throw Error('fehlt '+r.status);const k=await r.json(),s=await Kern.oeffnen(k,paar);P[n]={s,l:JSON.parse(td.decode(await Kern.auf(s,await bytes(PAK[n]+k.l))))}}
 const wo=p=>{for(const n of['tag','fest','bild']){const x=P[n]?.l[p];if(x)return[P[n].s,PAK[n]+x.f,x.t]}return null},hol=async p=>{const w=wo(p);if(!w)return null;return{b:await Kern.auf(w[0],await bytes(w[1])),t:w[2]}};
 const blob=p=>{if(!U.has(p))U.set(p,hol(p).then(x=>x?URL.createObjectURL(new Blob([x.b],{type:x.t})):null));return U.get(p)};

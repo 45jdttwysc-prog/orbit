@@ -13,12 +13,22 @@ const selbst=async()=>{if(!window.Direkt)await new Promise((j,n)=>{const e=docum
 /* Der Schlüssel muss in der Adresse stehen, wenn das iPhone das Symbol anlegt: Dort merkt es sich genau diese Adresse */
 const adresse=k=>{document.querySelector('link[rel=manifest]')?.remove();history.replaceState(null,'','./#k='+k)};
 addEventListener('hashchange',()=>{if(aus(location.hash))location.reload()});
-let bereit=null;const dienst=()=>bereit||(bereit=(async()=>{const r=await N.serviceWorker.register('sw.js');await N.serviceWorker.ready;if(!N.serviceWorker.controller)await new Promise(j=>{N.serviceWorker.addEventListener('controllerchange',j,{once:true});setTimeout(j,3000)});r.update().catch(()=>{});return r})());
-const frage=async()=>{const r=await dienst();return new Promise(j=>{const s=r.active||N.serviceWorker.controller,h=e=>{N.serviceWorker.removeEventListener('message',h);j(e.data)};N.serviceWorker.addEventListener('message',h);s.postMessage('pruefe');setTimeout(()=>j({ok:false,w:'zeit'}),20000)})};
+let bereit=null;const HIER=new URL('./',location.href).href,uhr=(p,ms)=>Promise.race([p,new Promise((j,n)=>setTimeout(()=>n(Error('zeit')),ms))]);
+/* Nur der eigene Hintergrunddienst zählt: Unter derselben Adresse wohnt auch der von der anderen App */
+const dienst=()=>bereit||(bereit=uhr((async()=>{const r=await N.serviceWorker.register('sw.js',{updateViaCache:'none'}),w=r.active||r.waiting||r.installing;if(!w)throw Error('dienst');if(!r.active)await new Promise((j,n)=>{const s=()=>{if(w.state=='activated')j();if(w.state=='redundant')n(Error('dienst'))};w.addEventListener('statechange',s);s()});r.update().catch(()=>{});return r})(),12000).catch(e=>{bereit=null;throw e}));
+const frage=async()=>{const r=await dienst();return new Promise(j=>{const s=r.active,h=e=>{if(e.data?.ort&&e.data.ort!=HIER)return;N.serviceWorker.removeEventListener('message',h);j(e.data)};N.serviceWorker.addEventListener('message',h);N.serviceWorker.startMessages?.();s.postMessage('pruefe');setTimeout(()=>j({ok:false,w:'zeit'}),20000)})};
+/* Kommt wirklich nichts durch, oder liegt es an mir? */
+const netzDa=async()=>{try{return(await uhr(fetch(((TU.pakete||{}).fest||'fest/')+'kopf.json?'+Date.now(),{cache:'no-store'}),9000)).ok}catch(e){return false}};
+/* Alles Gespeicherte dieser App wegwerfen, den Schlüssel behalten */
+const frischAnfang=async()=>{zeig('Einen Moment.');try{const r=await N.serviceWorker?.getRegistration('./');if(r?.scope==HIER)await uhr(r.unregister(),4000)}catch(e){}try{await uhr(caches.delete(TU.lager||'jarvis-1'),4000)}catch(e){}const k=await Kern.lies('link').catch(()=>null);if(k&&ios&&!app)history.replaceState(null,'','./#k='+k);location.reload()};
 let ziel=/k=/.test(location.hash)?'':location.hash;if(!/^#[^=&]{1,80}$/.test(ziel))ziel='';
-const los=async()=>{zeig(NAME+' öffnet sich.','',{still:1});const e=dienstDa?await frage().catch(()=>({ok:false,w:'dienst'})):{ok:false,w:'dienst'};
-if(!e.ok&&/dienst|zeit/.test(e.w||''))try{Scherben.merk();if(await selbst())return}catch(x){e.w=/operation|decrypt/i.test(String(x?.name)+x?.message)?'schluessel':'fetch'}
-if(e.ok){Scherben.merk();return location.replace('j/'+ziel)}if(N.onLine===false||/zeit|fetch|load|netz|kein paket|fehlt/i.test(e.w||''))return zeig('Keine Verbindung.','Beim ersten Mal brauche ich Internet.',{ja:los,jaT:'Nochmal'});sperre('Dieser Code passt nicht mehr.')};
+let mal=0;const los=async()=>{zeig(NAME+' öffnet sich.','',{still:1});const e=dienstDa?await frage().catch(x=>({ok:false,w:'dienst '+(x?.message||x)})):{ok:false,w:'dienst fehlt'};
+if(e.ok){Scherben.merk();return location.replace('j/'+ziel)}
+/* Der Hintergrunddienst will nicht: Die Seite entschlüsselt selbst */
+let f='';try{Scherben.merk();if(await selbst())return}catch(x){f=/operation|decrypt/i.test(String(x?.name)+x?.message)?'schluessel':String(x?.message||x)}
+if(f=='schluessel')return sperre('Dieser Code passt nicht mehr.');mal++;
+if(!await netzDa())return zeig('Keine Verbindung.','Beim ersten Mal brauche ich Internet.',{ja:los,jaT:'Nochmal'});
+zeig('Dein Netz ist gut, der Fehler liegt bei mir.','Ich räume auf und öffne neu.',{ja:frischAnfang,jaT:'Neu öffnen',feld:mal>0?'Für Claude: '+(e.w+' / '+f).slice(0,150):''})};
 const nimm=async t=>{let k=aus(t);if(!k){const c=String(t).toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length!=10)return sperre('Das sind nicht zehn Zeichen.');zeig('Einen Moment.');try{k=await Kern.kurz(c)}catch(e){return sperre(/fetch|load|netz/i.test(e?.message||'')?'Keine Verbindung.':'Der Code stimmt nicht.')}}await Kern.nimm(k);if(ios)adresse(k);ziel='';if(ios&&!app&&!inApp)return heim();los()};
 /* Kurzer Code zum Abtippen. Er steht nur in der privaten Seite in Claude */
 function sperre(t='Dein Code?'){zeig(t,'Zehn Zeichen. Er steht in Claude unter „auf den Home-Bildschirm“.',{ja:()=>nimm($('kc').value),jaT:'Aufschließen',nein:code,neinT:'Ich habe keinen Code',ein:1})}
