@@ -1,9 +1,9 @@
-/* Hintergrund von Teller: hält Hülle und verschlüsselte Pakete offline bereit und schaltet die Kopfzeilen für mehrere Rechenkerne. Kennt keinen Schlüssel. */
-const ORT=new URL('./',self.registration.scope).href,HUELLE=['./','tuer.js','manifest.webmanifest','symbol-180.png','symbol-192.png','symbol-512.png'].map(x=>new URL(x,ORT).href),LAGER='teller-huelle';
+/* Hintergrund von MINA: hält Hülle und verschlüsselte Pakete offline bereit und schaltet die Kopfzeilen für mehrere Rechenkerne. Kennt keinen Schlüssel. */
+const ORT=new URL('./',self.registration.scope).href,HUELLE=['./','tuer.js','manifest.webmanifest','symbol-180.png','symbol-192.png','symbol-512.png'].map(x=>new URL(x,ORT).href),LAGER='mina-huelle';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(LAGER).then(c=>Promise.allSettled(HUELLE.map(async u=>{const r=await fetch(u,{cache:'no-store'});if(r.ok)await c.put(u,r)}))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const dicht=r=>{if(!r||r.type=='opaque'||r.redirected&&!r.ok)return r;const h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
 async function huelle(q,u){const c=await caches.open(LAGER).catch(()=>null);try{const a=new AbortController,t=setTimeout(()=>a.abort(),4000),r=await fetch(u,{cache:'no-store',signal:a.signal});clearTimeout(t);if(r.ok){c?.put(u,r.clone()).catch(()=>{});return dicht(r)}throw 0}catch{const d=await c?.match(u);return d?dicht(d):dicht(await fetch(q))}}
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET')return;const u=new URL(q.url);u.hash='';u.search='';if(!u.href.startsWith(ORT))return;if(u.pathname.endsWith('/index.html'))u.pathname=u.pathname.slice(0,-10);
   if(HUELLE.includes(u.href)){e.respondWith(huelle(q,u.href));return}
-  if(u.href.startsWith(ORT+'netz/m/'))e.respondWith((async()=>{const C=await caches.open('teller-netz').catch(()=>null),d=await C?.match(u.href);if(d)return dicht(d);const r=await fetch(q);if(r.ok&&/\.js$/.test(u.pathname))C?.put(u.href,r.clone()).catch(()=>{});return dicht(r)})())});
+  if(u.href.startsWith(ORT+'netz/m/'))e.respondWith((async()=>{const C=await caches.open('mina-netz').catch(()=>null),d=await C?.match(u.href);if(d)return dicht(d);const r=await fetch(q);if(r.ok&&/\.js$/.test(u.pathname))C?.put(u.href,r.clone()).catch(()=>{});return dicht(r)})())});
