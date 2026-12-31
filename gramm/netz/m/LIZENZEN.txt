@@ -1,0 +1,4 @@
+sig-*, SigLIP 2 (Google), Apache License 2.0, https://huggingface.co/google/siglip2-base-patch16-256
+tiefe-*, tiefe_daten-*, Depth Anything V2 Small, Apache License 2.0, https://huggingface.co/depth-anything/Depth-Anything-V2-Small
+mensch-*, MediaPipe Selfie Segmentation (Google), Apache License 2.0
+wasm-*, gpu-*, *_mjs-*, ONNX Runtime Web (Microsoft), MIT License
