@@ -6,5 +6,7 @@ tipp-*, MediaPipe Magic Touch (Google), Apache License 2.0, https://ai.google.de
 finder-*, leser-*, PP-OCRv5 (PaddlePaddle), Apache License 2.0, https://github.com/PaddlePaddle/PaddleOCR
 strich-*, zxing-cpp (Apache License 2.0) und zxing-wasm (MIT License)
 Produktdaten: Open Food Facts, Open Database License (ODbL) 1.0, https://world.openfoodfacts.org
+flaechen-*, MediaPipe Selfie Multiclass Segmentation (Google), Apache License 2.0, https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+gelenke-*, MediaPipe Pose Landmarker Lite (Google), Apache License 2.0, https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
 gesichtsuche-*, gesichtpunkte-*, MediaPipe Face Landmarker (Google), Apache License 2.0, https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
 Körperfigur, Haut, Haare, Kleidung: MakeHuman Community, CC0 1.0, http://www.makehumancommunity.org
